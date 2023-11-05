@@ -9,7 +9,8 @@ int change_len(double value, double max){
 VFH::VFH(ros::NodeHandle node): n(node){
     distance_to_obstacle = 7;
     max_range_view = 10;
-    need_point(0, 20);
+    need_point_x = 0;
+    need_point_y = 20;
     rosNodeInit();
 }
 
@@ -60,10 +61,52 @@ void VFH::create_histogram(){
         }
         else{
             occupancy_histogram[i] = 0;
-            }
+        }
     }
 }
 
-void VFH::choose_direction(){
+int VFH::choose_free_direction(int need_direction){
+    //choose free direction
+    int direction_1 = need_direction;
+    int direction_2 = need_direction;
+    while (1){
 
+        if (direction_1 == -1){}
+        else if (occupancy_histogram[direction_1]==0){
+            direction_1 -= 1;
+        }
+        else {return direction_1;}
+
+        if (direction_2 == 36){}
+        else if (occupancy_histogram[direction_2]==0){
+            direction_2 += 1;
+        }
+        else {return direction_2;}
+
+        if (direction_1 == -1 and direction_2 == 36){
+            cout << "Not find free direction!" << endl;
+        }
+    }
+}
+
+void VFH::send_message(int direction){
+    // fly near 0.2 meters
+    need_pose.pose.position.x += 0.2*cos(direction*10);
+    need_pose.pose.position.y += 0.2*sin(direction*10);
+    need_pose.pose.position.z = 3;
+
+    desPosePub.publish(need_pose);
+}
+
+void VFH::choose_direction(){
+    // choose direction and send message to autopilot or auto script
+    double x_ = need_point_x - x;
+    double y_ = need_point_y - y;
+    double r = sqrt(pow(x_, 2) + pow(y_, 2));
+    if (r !=0){
+        double cos_ = x_/r;
+        int need_direction = (asin(cos_)*180/M_PI)/10;
+        send_message(choose_free_direction(need_direction));
+    }
+    else{cout << "We are near Point" << endl;}
 }

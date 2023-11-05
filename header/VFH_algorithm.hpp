@@ -29,6 +29,8 @@ class VFH{
         void rosNodeInit();
         void range_to_map_coordinate();
         void create_histogram();
+        int choose_free_direction(int need_direction);
+        void send_message(int direction);
         void choose_direction();
 
 };
