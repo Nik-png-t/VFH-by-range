@@ -17,7 +17,7 @@ VFH::VFH(ros::NodeHandle node): n(node){
 void VFH::rosNodeInit(){
     rangeSub = n.subscribe<sensor_msgs::LaserScan>("/laser/scan", 100, &VFH::rangeCallback, this);
     globalPositionSub = n.subscribe<geometry_msgs::PoseStamped>("/mavros/local_position/pose", 100, &VFH::globalPositionCallback, this);
-    desPosePub = n.advertise<geometry_msgs::PoseStamped>("/mavros/setpoint_raw/local", 10);
+    desPosePub = n.advertise<geometry_msgs::PoseStamped>("vehicle/desPose", 10);
 }
 
 void VFH::globalPositionCallback(const geometry_msgs::PoseStamped::ConstPtr& msg){
@@ -72,13 +72,13 @@ int VFH::choose_free_direction(int need_direction){
     while (1){
 
         if (direction_1 == -1){}
-        else if (occupancy_histogram[direction_1]==0){
+        else if (occupancy_histogram[direction_1]==1){
             direction_1 -= 1;
         }
         else {return direction_1;}
 
         if (direction_2 == 36){}
-        else if (occupancy_histogram[direction_2]==0){
+        else if (occupancy_histogram[direction_2]==1){
             direction_2 += 1;
         }
         else {return direction_2;}
@@ -91,8 +91,8 @@ int VFH::choose_free_direction(int need_direction){
 
 void VFH::send_message(int direction){
     // fly near 0.2 meters
-    need_pose.pose.position.x += 0.2*cos(direction*10);
-    need_pose.pose.position.y += 0.2*sin(direction*10);
+    need_pose.pose.position.x = x + 0.2*cos(direction*10);
+    need_pose.pose.position.y = y + 0.2*sin(direction*10);
     need_pose.pose.position.z = 3;
 
     desPosePub.publish(need_pose);
