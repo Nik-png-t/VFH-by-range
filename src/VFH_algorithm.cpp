@@ -1,16 +1,61 @@
 #include <header/VFH_algorithm.hpp>
 
+// шум побеждает нас
+// облет препятствий очень плохой или никакой
+
+
 int change_len(double value, double max){
     if (value >= max){return value - max;}
     if (value < 0){return value + max;}
     return value;
 }
 
+int is_wrong_range(int * massive, int point, int range){
+    for (int i = range; i >-range-1; i--){
+        if (massive[point+i]){return 0;}
+    }
+    return 1;
+}
+
 VFH::VFH(ros::NodeHandle node): n(node){
-    distance_to_obstacle = 7;
+    rostopic pub need_position/pose geometry_msgs/PoseStamped "header:
+  seq: 0
+  stamp:
+    secs: 0
+    nsecs: 0
+  frame_id: ''
+pose:
+  position:
+    x: 30.0
+    y: -20.0
+    z: 5.0
+  orientation:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 0.0"
+    rostopic pub need_position/pose geometry_msgs/PoseStamped "header:
+  seq: 0
+  stamp:
+    secs: 0
+    nsecs: 0
+  frame_id: ''
+pose:
+  position:
+    x: 0.0
+    y: 0.0
+    z: 5.0
+  orientation:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 0.0"
+    distance_to_obstacle = 4;
     max_range_view = 10;
-    need_point_x = 0;
-    need_point_y = 20;
+    need_point_x = 10;
+    need_point_y = 0;
+
+    last_direction = 0;
     rosNodeInit();
 }
 
@@ -18,6 +63,12 @@ void VFH::rosNodeInit(){
     rangeSub = n.subscribe<sensor_msgs::LaserScan>("/laser/scan", 100, &VFH::rangeCallback, this);
     globalPositionSub = n.subscribe<geometry_msgs::PoseStamped>("/mavros/local_position/pose", 100, &VFH::globalPositionCallback, this);
     desPosePub = n.advertise<geometry_msgs::PoseStamped>("vehicle/desPose", 10);
+    needPoseSub = n.subscribe<geometry_msgs::PoseStamped>("need_position/pose", 10 ,&VFH::needPositionCallback, this);
+}
+
+void VFH::needPositionCallback(const geometry_msgs::PoseStamped::ConstPtr& msg){
+    need_point_x = msg->pose.position.x;
+    need_point_y = msg->pose.position.y;
 }
 
 void VFH::globalPositionCallback(const geometry_msgs::PoseStamped::ConstPtr& msg){
@@ -45,8 +96,8 @@ void VFH::range_to_map_coordinate(){
         histogram[i] = 0;
         for (int j = 0; j < 10 ; j++){
             // 10 gradus = 1 cell
-            if (range_msg.ranges[change_len(i*10+j+yaw*180/M_PI, 360)] != numeric_limits<sensor_msgs::Range::_range_type>::infinity()){
-                histogram[i] += range_msg.ranges[change_len(i*10+j+yaw*180/M_PI, 360)];}
+            if (range_msg.ranges[change_len(i*10+j+yaw*180/M_PI+180, 360)] != numeric_limits<sensor_msgs::Range::_range_type>::infinity()){
+                histogram[i] += range_msg.ranges[change_len(i*10+j+yaw*180/M_PI+180, 360)];}
             else{
                 histogram[i]+= max_range_view;
             }
@@ -56,6 +107,8 @@ void VFH::range_to_map_coordinate(){
 
 void VFH::create_histogram(){
     for (int i = 0; i < 36; i++){
+        buffer_occupancy_histogram_2[i] = buffer_occupancy_histogram[i];
+        buffer_occupancy_histogram[i] = occupancy_histogram[i];
         if (histogram[i]/10 < distance_to_obstacle){
             occupancy_histogram[i] = 1;
         }
@@ -67,46 +120,51 @@ void VFH::create_histogram(){
 
 int VFH::choose_free_direction(int need_direction){
     //choose free direction
-    int direction_1 = need_direction;
-    int direction_2 = need_direction;
-    while (1){
-
-        if (direction_1 == -1){}
-        else if (occupancy_histogram[direction_1]==1){
-            direction_1 -= 1;
-        }
-        else {return direction_1;}
-
-        if (direction_2 == 36){}
-        else if (occupancy_histogram[direction_2]==1){
-            direction_2 += 1;
-        }
-        else {return direction_2;}
-
-        if (direction_1 == -1 and direction_2 == 36){
-            cout << "Not find free direction!" << endl;
-        }
+    int direction = need_direction;
+    int direction_1 = direction, direction_2 = direction;
+    for (int i = direction_1; direction_1<36; i++){
+        direction = direction_1;
+        if (is_wrong_range(occupancy_histogram, direction, 2)  or is_wrong_range(buffer_occupancy_histogram, direction, 2) or is_wrong_range(buffer_occupancy_histogram_2, direction, 2)){
+                return direction;
+                }
+        direction_1 += 1;
     }
+    for (int i = direction_2; 0<=direction_2; i++){
+        direction = direction_2;
+        if (is_wrong_range(occupancy_histogram, direction, 2)  or is_wrong_range(buffer_occupancy_histogram, direction, 2) or is_wrong_range(buffer_occupancy_histogram_2, direction, 2)){
+                return direction;
+                }
+        direction_2 -= 1;
+    }
+    return -1;
 }
 
-void VFH::send_message(int direction){
+void VFH::send_message(int direction, double distance){
     // fly near 0.2 meters
-    need_pose.pose.position.x = x + 0.2*cos(direction*10);
-    need_pose.pose.position.y = y + 0.2*sin(direction*10);
+    if (direction != -1){
+    need_pose.pose.position.x = x + (distance<2?distance:2)*cos((direction)*10/180.0*M_PI);
+    need_pose.pose.position.y = y + (distance<2?distance:2)*sin((direction)*10/180.0*M_PI);
     need_pose.pose.position.z = 3;
+    cout << need_pose.pose.position.x << " " << need_pose.pose.position.y << endl;
 
-    desPosePub.publish(need_pose);
+    desPosePub.publish(need_pose);}
 }
 
 void VFH::choose_direction(){
-    // choose direction and send message to autopilot or auto script
-    double x_ = need_point_x - x;
-    double y_ = need_point_y - y;
+    // choose direction and send message to autopilot or auto script COM_RCL_EXCEPT
+    double x_ = need_point_x-x ;
+    double y_ = need_point_y-y ;
     double r = sqrt(pow(x_, 2) + pow(y_, 2));
     if (r !=0){
-        double cos_ = x_/r;
-        int need_direction = (asin(cos_)*180/M_PI)/10;
-        send_message(choose_free_direction(need_direction));
+        double angle = atan(y_/x_)*180/M_PI;
+        if (y_<0){angle+=180;}
+        if (y_<=0 and x_>0){angle+=180;}
+        if (y_>=0 and x_<0){angle+=180;}
+        int need_direction = (angle/10+last_direction)/2;
+        
+        //cout << angle << " " << need_direction << endl;
+        send_message(choose_free_direction(need_direction), r);
+        last_direction = angle/10;
     }
     else{cout << "We are near Point" << endl;}
 }

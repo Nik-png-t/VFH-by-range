@@ -355,6 +355,39 @@ PYTHON_VERSION:STRING=3
 PY_EM:STRING=/usr/lib/python3/dist-packages/em.py
 
 //Path to a library.
+QWT:FILEPATH=QWT-NOTFOUND
+
+//Path to a file.
+QWT_INCLUDE_DIR:PATH=/usr/include/qwt
+
+//Path to a library.
+QWT_LIBRARY:FILEPATH=/usr/lib/libqwt-qt5.so
+
+//The directory containing a CMake configuration file for Qt5Core.
+Qt5Core_DIR:PATH=/usr/lib/x86_64-linux-gnu/cmake/Qt5Core
+
+//The directory containing a CMake configuration file for Qt5Gui.
+Qt5Gui_DIR:PATH=/usr/lib/x86_64-linux-gnu/cmake/Qt5Gui
+
+//The directory containing a CMake configuration file for Qt5PrintSupport.
+Qt5PrintSupport_DIR:PATH=/usr/lib/x86_64-linux-gnu/cmake/Qt5PrintSupport
+
+//The directory containing a CMake configuration file for Qt5QwtPlot.
+Qt5QwtPlot_DIR:PATH=Qt5QwtPlot_DIR-NOTFOUND
+
+//The directory containing a CMake configuration file for Qt5Widgets.
+Qt5Widgets_DIR:PATH=/usr/lib/x86_64-linux-gnu/cmake/Qt5Widgets
+
+//The directory containing a CMake configuration file for Qt5.
+Qt5_DIR:PATH=/usr/lib/x86_64-linux-gnu/cmake/Qt5
+
+//Path to a library.
+Qwt:FILEPATH=/home/nikita/Libraries/qwt-6.2.0/lib/libqwt.so
+
+//The directory containing a CMake configuration file for Qwt.
+Qwt_DIR:PATH=Qwt_DIR-NOTFOUND
+
+//Path to a library.
 RT_LIBRARY:FILEPATH=/usr/lib/x86_64-linux-gnu/librt.so
 
 //Enable debian style python package layout
