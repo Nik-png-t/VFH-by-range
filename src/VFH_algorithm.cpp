@@ -18,7 +18,8 @@ int is_wrong_range(int * massive, int point, int range){
 }
 
 VFH::VFH(ros::NodeHandle node): n(node){
-    rostopic pub need_position/pose geometry_msgs/PoseStamped "header:
+    /*
+    rostopic pub vehicle/desPose geometry_msgs/PoseStamped "header:
   seq: 0
   stamp:
     secs: 0
@@ -26,8 +27,8 @@ VFH::VFH(ros::NodeHandle node): n(node){
   frame_id: ''
 pose:
   position:
-    x: 30.0
-    y: -20.0
+    x: 1.0
+    y: 1.0
     z: 5.0
   orientation:
     x: 0.0
@@ -50,6 +51,7 @@ pose:
     y: 0.0
     z: 0.0
     w: 0.0"
+    */
     distance_to_obstacle = 4;
     max_range_view = 10;
     need_point_x = 10;

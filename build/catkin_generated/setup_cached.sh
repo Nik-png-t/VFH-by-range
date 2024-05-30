@@ -8,7 +8,7 @@
 
 # modified environment variables
 export CMAKE_PREFIX_PATH="/home/nikita/catkin_ws/src/VFH_algorithm/build/devel:$CMAKE_PREFIX_PATH"
-export PATH='/opt/ros/noetic/bin:/opt/gcc-arm-none-eabi-9-2020-q2-update/bin:/home/nikita/.local/bin:/opt/gcc-arm-none-eabi-9-2020-q2-update/bin:/home/nikita/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin'
+export PATH="/opt/ros/noetic/bin:$PATH"
 export PWD='/home/nikita/catkin_ws/src/VFH_algorithm/build'
 export ROSLISP_PACKAGE_DIRECTORIES="/home/nikita/catkin_ws/src/VFH_algorithm/build/devel/share/common-lisp:$ROSLISP_PACKAGE_DIRECTORIES"
 export ROS_PACKAGE_PATH='/home/nikita/catkin_ws/src/VFH_algorithm:/home/nikita/catkin_ws/src/.:/opt/ros/noetic/share'

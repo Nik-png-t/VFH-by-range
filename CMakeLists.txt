@@ -20,6 +20,7 @@ find_package(catkin REQUIRED COMPONENTS
   visualization_msgs
   sensor_msgs
   cv_bridge
+  rospy
   roscpp
   std_msgs
   image_transport

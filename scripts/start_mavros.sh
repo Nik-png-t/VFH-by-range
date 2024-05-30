@@ -5,4 +5,4 @@ MODEL="uav_vision"
 roslaunch $SCRIPT_DIR/../launch/custom_mavros.launch \
             fcu_url:="udp://:14540@localhost:14557" \
             config_file:=$SCRIPT_DIR/../config/mavros_config.yaml \
-            pluginlists_file:=$SCRIPT_DIR/../config/mavros_blacklist.yaml 
+            pluginlists_file:=$SCRIPT_DIR/../config/mavros_pluginlists.yaml 
